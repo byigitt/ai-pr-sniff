@@ -4,6 +4,7 @@
 Usage: python score.py < pr_body.txt
 Exit: prints a markdown report to stdout.
 """
+
 import json
 import re
 import sys
@@ -21,11 +22,35 @@ SIGNATURES = [
 # The load-bearing cluster: words ~0.7% of PRs used in early 2025, ~37% by mid-2026
 # (louisabraham.github.io/load-bearing). Weighted 1 each.
 LOAD_BEARING = [
-    "load-bearing", "plainly", "quietly", "refusal", "survived", "re-derived",
-    "halves", "asserted", "nobody", "genuinely", "deliberately", "premise",
-    "refuses", "pre-fix", "outright", "comprehensive", "seamlessly", "robust",
-    "leverage", "leverages", "streamline", "streamlines", "delve", "crucial",
-    "pivotal", "holistic", "meticulously", "furthermore", "additionally",
+    "load-bearing",
+    "plainly",
+    "quietly",
+    "refusal",
+    "survived",
+    "re-derived",
+    "halves",
+    "asserted",
+    "nobody",
+    "genuinely",
+    "deliberately",
+    "premise",
+    "refuses",
+    "pre-fix",
+    "outright",
+    "comprehensive",
+    "seamlessly",
+    "robust",
+    "leverage",
+    "leverages",
+    "streamline",
+    "streamlines",
+    "delve",
+    "crucial",
+    "pivotal",
+    "holistic",
+    "meticulously",
+    "furthermore",
+    "additionally",
 ]
 
 # Structural tells, weight 2 each.
@@ -43,8 +68,11 @@ def score(body: str) -> dict:
 
     for pat in SIGNATURES:
         if re.search(pat, low):
-            return {"verdict": "AI (signed)", "score": 100,
-                    "evidence": [f"explicit signature: `{pat}`"]}
+            return {
+                "verdict": "AI (signed)",
+                "score": 100,
+                "evidence": [f"explicit signature: `{pat}`"],
+            }
 
     evidence, pts = [], 0.0
 
@@ -65,7 +93,9 @@ def score(body: str) -> dict:
             evidence.append(name)
 
     pts = min(round(pts), 95)  # never certain without a signature
-    verdict = "likely AI" if pts >= 50 else "possibly AI" if pts >= 25 else "likely human"
+    verdict = (
+        "likely AI" if pts >= 50 else "possibly AI" if pts >= 25 else "likely human"
+    )
     return {"verdict": verdict, "score": pts, "evidence": evidence}
 
 
@@ -74,7 +104,10 @@ if __name__ == "__main__":
     r = score(body)
     lines = [f"**AI-generation score: {r['score']}/100 — {r['verdict']}**", ""]
     lines += [f"- {e}" for e in r["evidence"]] or ["- no signals found"]
-    lines += ["", "_Heuristic, not proof. Based on [load-bearing](https://louisabraham.github.io/load-bearing/)._"]
+    lines += [
+        "",
+        "_Heuristic, not proof. Based on [load-bearing](https://louisabraham.github.io/load-bearing/)._",
+    ]
     print("\n".join(lines))
     # machine-readable line for the workflow
     print("\n<!--" + json.dumps(r) + "-->")

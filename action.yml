@@ -1,0 +1,43 @@
+---
+name: AI PR sniff
+description: >-
+  Heuristic score for whether a pull request description is AI-generated,
+  posted as a PR comment.
+branding:
+  icon: search
+  color: purple
+
+runs:
+  using: composite
+  steps:
+    - name: Score PR body
+      shell: bash
+      run: |
+        python3 - "$GITHUB_EVENT_PATH" <<'PY' > report_body.txt
+        import json, sys
+        with open(sys.argv[1]) as f:
+            print(json.load(f).get("pull_request", {}).get("body") or "")
+        PY
+        python3 "${{ github.action_path }}/score.py" < report_body.txt \
+          > sniff_report.md
+        cat sniff_report.md
+    - name: Comment on PR
+      # v7.0.1
+      uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+      with:
+        script: |
+          const fs = require('fs');
+          const body = fs.readFileSync('sniff_report.md', 'utf8');
+          const marker = '<!-- ai-pr-sniff -->';
+          const { data: comments } = await github.rest.issues.listComments({
+            ...context.repo, issue_number: context.issue.number });
+          const mine = comments.find(c => c.body.includes(marker));
+          const full = marker + '\n' + body;
+          if (mine) {
+            await github.rest.issues.updateComment(
+              { ...context.repo, comment_id: mine.id, body: full });
+          } else {
+            await github.rest.issues.createComment(
+              { ...context.repo,
+                issue_number: context.issue.number, body: full });
+          }

@@ -21,8 +21,22 @@ Use it as a conversation starter, not a gate.
 
 ## Use in your repo
 
-Copy `score.py` and `.github/workflows/sniff.yml` into your repo. The workflow comments
-the score on every opened or edited PR. No dependencies — Python stdlib only.
+Add one workflow file — the action comments the score on every opened or
+edited PR. No dependencies, Python stdlib only.
+
+```yaml
+name: AI PR sniff
+on:
+  pull_request:
+    types: [opened, edited]
+permissions:
+  pull-requests: write
+jobs:
+  sniff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: byigitt/ai-pr-sniff@v1
+```
 
 Or run locally:
 
